@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <meta name="description" content="Busca información en tus PDFs guardados" />
+  <title>PDF Search Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    
+    <!-- ===== SCREEN 1: LIBRARY ===== -->
+    <div id="screen-library" class="screen active">
+      <header class="top-bar">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6c63ff"/><stop offset="100%" style="stop-color:#00d4ff"/></linearGradient></defs>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+          </svg>
+          <h1>PDF Assistant</h1>
+        </div>
+      </header>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <div class="search-box" id="search-box">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="search-input" placeholder="¿Qué información buscas?" autocomplete="off" />
+          <button id="clear-search" class="clear-btn hidden" aria-label="Limpiar búsqueda">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Results -->
+      <div id="search-results" class="search-results hidden">
+        <div class="results-header">
+          <h2 id="results-title">Resultados</h2>
+          <button id="close-results" class="icon-btn" aria-label="Cerrar resultados">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="results-list" class="results-list"></div>
+      </div>
+
+      <!-- PDF Library -->
+      <div class="library-section">
+        <div class="section-header">
+          <h2>Mis PDFs</h2>
+          <span id="pdf-count" class="badge">0</span>
+        </div>
+        <div id="pdf-list" class="pdf-grid"></div>
+        
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.3">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>No tienes PDFs guardados</p>
+          <p class="sub">Pulsa <strong>+</strong> para añadir tu primer PDF</p>
+        </div>
+      </div>
+
+      <!-- FAB (Floating Action Button) -->
+      <button id="add-pdf-btn" class="fab" aria-label="Añadir PDF">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+      <input type="file" id="file-input" accept=".pdf,.docx,.xlsx" multiple hidden />
+    </div>
+
+    <!-- ===== SCREEN 2: PDF VIEWER ===== -->
+    <div id="screen-viewer" class="screen">
+      <header class="top-bar viewer-bar">
+        <button id="back-btn" class="icon-btn" aria-label="Volver">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <div class="viewer-title-wrap">
+          <h2 id="viewer-title">Documento</h2>
+          <span id="viewer-page-info" class="page-info">Página 1 / 1</span>
+        </div>
+        <div class="viewer-actions">
+          <button id="translate-btn" class="icon-btn" aria-label="Traducir Página">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+          </button>
+          <button id="zoom-out-btn" class="icon-btn" aria-label="Alejar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button id="zoom-in-btn" class="icon-btn" aria-label="Acercar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Highlight bar -->
+      <div id="highlight-bar" class="highlight-bar hidden">
+        <span id="highlight-text"></span>
+        <div class="highlight-nav">
+          <button id="prev-highlight" class="icon-btn-sm" aria-label="Anterior">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span id="highlight-counter">1/1</span>
+          <button id="next-highlight" class="icon-btn-sm" aria-label="Siguiente">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <button id="close-highlight" class="icon-btn-sm" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Content Viewport (Canvas for PDF, Text for Word/Excel/Translation) -->
+      <div id="pdf-viewport" class="pdf-viewport">
+        <canvas id="pdf-canvas"></canvas>
+        <div id="text-view" class="text-view hidden"></div>
+        <div id="text-layer" class="text-layer"></div>
+      </div>
+
+      <!-- Page Navigation -->
+      <div class="page-nav">
+        <button id="prev-page" class="nav-btn" aria-label="Página anterior">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="page-indicator">
+          <input type="number" id="page-number-input" min="1" value="1" />
+          <span> / <span id="total-pages">1</span></span>
+        </div>
+        <button id="next-page" class="nav-btn" aria-label="Página siguiente">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== LOADING OVERLAY ===== -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="loader">
+        <div class="loader-spinner"></div>
+        <p id="loading-text">Procesando PDF...</p>
+      </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
